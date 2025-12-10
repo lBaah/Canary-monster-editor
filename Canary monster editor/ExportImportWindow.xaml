@@ -182,11 +182,12 @@
             </StackPanel>
 
             <!-- Lista de criaturas com checkboxes -->
-            <ListBox x:Name="CreatureListBox" Grid.Row="2" Margin="10,0,10,10" SelectionMode="Extended"
-                     PreviewMouseDown="CreatureListBox_PreviewMouseDown">
+            <ListBox x:Name="CreatureListBox" Grid.Row="2" Margin="10,0,10,10">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <CheckBox Content="{Binding DisplayText}" IsChecked="{Binding IsSelected}" Margin="2"/>
+                        <CheckBox Content="{Binding DisplayText}" 
+                      IsChecked="{Binding IsSelected, Mode=TwoWay}" 
+                      Checked="CreatureCheckBox_CheckedUnchecked"     Unchecked="CreatureCheckBox_CheckedUnchecked"   Margin="2"/>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>

@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Tibia.Protobuf.Staticdata;
+using System.Windows.Media;
 
 
 namespace Canary_monster_editor
@@ -34,8 +35,6 @@ namespace Canary_monster_editor
             public CreatureExportData Data { get; set; }
             public bool IsSelected { get; set; }
         }
-
-        private int lastIndex = -1;
 
         public ExportImportWindow()
         {
@@ -125,49 +124,35 @@ namespace Canary_monster_editor
             }
         }
 
-        private void CreatureListBox_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        private static T FindVisualParent<T>(DependencyObject child) where T : DependencyObject
         {
-            var listBox = (ListBox)sender;
-            var item = ItemsControl.ContainerFromElement(listBox, e.OriginalSource as DependencyObject) as ListBoxItem;
-            
-            if (item == null) return;
+            var parent = VisualTreeHelper.GetParent(child);
+            if (parent == null) return null;
 
-            int currentIndex = listBox.Items.IndexOf(item.DataContext);
-            
-            if (Keyboard.Modifiers == ModifierKeys.Shift && lastIndex != -1 && currentIndex != lastIndex)
+            if (parent is T typedParent)
             {
-                int start = Math.Min(lastIndex, currentIndex);
-                int end = Math.Max(lastIndex, currentIndex);
-                
-                for (int i = start; i <= end; i++)
-                {
-                    if (listBox.Items[i] is CreatureSelectionItem creature)
-                    {
-                        creature.IsSelected = true;
-                    }
-                }
-                
-                listBox.Items.Refresh();
-                e.Handled = true;
+                return typedParent;
             }
-            else if (Keyboard.Modifiers != ModifierKeys.Control)
+
+            return FindVisualParent<T>(parent);
+        }
+
+        private void CreatureCheckBox_CheckedUnchecked(object sender, RoutedEventArgs e)
+        {
+            var checkBox = sender as CheckBox;
+            if (checkBox == null) return;
+
+            var listBoxItem = FindVisualParent<ListBoxItem>(checkBox);
+            if (listBoxItem == null) return;
+
+            if (checkBox.IsChecked == true)
             {
-                // Seleção única
-                foreach (var listItem in listBox.Items)
-                {
-                    if (listItem is CreatureSelectionItem creature)
-                    {
-                        creature.IsSelected = false;
-                    }
-                }
-                
-                if (listBox.Items[currentIndex] is CreatureSelectionItem selectedCreature)
-                {
-                    selectedCreature.IsSelected = true;
-                }
+                listBoxItem.IsSelected = true;
             }
-            
-            lastIndex = currentIndex;
+            else
+            {
+                listBoxItem.IsSelected = false;
+            }
         }
 
         private void SelectAllButton_Click(object sender, RoutedEventArgs e)
@@ -283,7 +268,7 @@ namespace Canary_monster_editor
                             monster.AppearanceType.Outfitaddon = importedItem.Addon;
                             
                             if (monster.AppearanceType.Colors == null) 
-                                monster.AppearanceType.Colors = new Colors();
+                                monster.AppearanceType.Colors = new Tibia.Protobuf.Staticdata.Colors();
                             
                             monster.AppearanceType.Colors.Lookhead = importedItem.LookHead;
                             monster.AppearanceType.Colors.Lookbody = importedItem.LookBody;
@@ -321,7 +306,7 @@ namespace Canary_monster_editor
                                 boss.AppearanceType.Outfitaddon = importedItem.Addon;
                                 
                                 if (boss.AppearanceType.Colors == null) 
-                                    boss.AppearanceType.Colors = new Colors();
+                                    boss.AppearanceType.Colors = new Tibia.Protobuf.Staticdata.Colors();
                                 
                                 boss.AppearanceType.Colors.Lookhead = importedItem.LookHead;
                                 boss.AppearanceType.Colors.Lookbody = importedItem.LookBody;

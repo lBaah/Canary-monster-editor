@@ -290,8 +290,18 @@ namespace Canary_monster_editor
                             }
 
                             uint parsedUint = 0;
+                            uint.TryParse(ShowRaceId_textbox.Text, out parsedUint);
+                            if (GetMonsterByRaceId(parsedUint) != null)
+                            {
+                                MessageBox.Show("Um monstro com esse ID já existe!",
+                                    "Erro",
+                                    MessageBoxButton.OK);
+                                return;
+                            }
+                            monster.Raceid = parsedUint;
+
                             uint.TryParse(ShowLookType_textbox.Text, out parsedUint);
-                            monster.AppearanceType.Outfittype = 0;
+                            monster.AppearanceType.Outfittype = parsedUint;
                             parsedUint = 0;
 
                             uint.TryParse(ShowAddon_textbox.Text, out parsedUint);
@@ -334,6 +344,15 @@ namespace Canary_monster_editor
                                 }
 
                                 uint parsedUint = 0;
+                                uint.TryParse(ShowRaceId_textbox.Text, out parsedUint);
+                                if (GetBossById(parsedUint) != null)
+                                {
+                                    MessageBox.Show("Um boss com esse ID já existe!",
+                                        "Erro",
+                                        MessageBoxButton.OK);
+                                    return;
+                                }
+                                boss.Id = parsedUint;
                                 uint.TryParse(ShowLookType_textbox.Text, out parsedUint);
                                 boss.AppearanceType.Outfittype = parsedUint;
                                 parsedUint = 0;
@@ -627,7 +646,7 @@ namespace Canary_monster_editor
                     return;
                 }
 
-                ShowRaceId_textblock.Text = "ID: " + boss.Id.ToString();
+                ShowRaceId_textbox.Text = boss.Id.ToString();
                 SelectedCreature.name = boss.Name;
                 ShowName_textbox.Text = boss.Name;
 
@@ -665,7 +684,7 @@ namespace Canary_monster_editor
                     return;
                 }
 
-                ShowRaceId_textblock.Text = "ID: " + monster.Raceid.ToString();
+                ShowRaceId_textbox.Text = monster.Raceid.ToString();
                 SelectedCreature.name = monster.Name;
                 ShowName_textbox.Text = monster.Name;
 
